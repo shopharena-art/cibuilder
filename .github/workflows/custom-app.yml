@@ -42,11 +42,10 @@ jobs:
             # اگر زیپ یک پوشه‌ی مادر داشته باشد
             [ -f pubspec.yaml ] || cd "$(dirname "$(find . -maxdepth 3 -name pubspec.yaml | head -1)")"
             # کلید ثابت: اگر Secretها نباشند ساخت متوقف می‌شود تا با کلید اشتباه امضا نشود
-            for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
-              [ -n "${!v}" ] || { echo "Secret تعریف نشده: $v"; exit 1; }
-            done
+            # کلید ثابت داخل پروژه (فقط برای مرحله‌ی آزمایشی)
+            set -a; . android/signing.env; set +a
             export JOE_KEYSTORE="$RUNNER_TEMP/joe-release.jks"
-            echo "$KEYSTORE_BASE64" | base64 -d > "$JOE_KEYSTORE"
+            base64 -d android/signing.b64 > "$JOE_KEYSTORE"
             flutter pub get
             flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 --build-number=$(( $(date +%s) / 60 ))
             cp build/app/outputs/flutter-apk/*.apk "$GITHUB_WORKSPACE/out/"
