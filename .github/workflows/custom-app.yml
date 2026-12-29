@@ -47,7 +47,7 @@ jobs:
             export JOE_KEYSTORE="$RUNNER_TEMP/joe-release.jks"
             base64 -d android/signing.b64 > "$JOE_KEYSTORE"
             flutter pub get
-            flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 --build-number=$(( $(date +%s) / 60 ))
+            flutter build apk --release --split-per-abi --target-platform android-arm64 --build-number=$(( $(date +%s) / 60 ))
             cp build/app/outputs/flutter-apk/*.apk "$GITHUB_WORKSPACE/out/"
           } 2>&1 | tee -a "$GITHUB_WORKSPACE/build.log"
       - name: upload results
